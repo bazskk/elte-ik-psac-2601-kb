@@ -1,0 +1,149 @@
+= Kubernetes basics
+
+== K9S
+
+- K9S is a terminal based GUI to manage any Kubernetes cluster.
+image::assets/02-pod-kill.gif[K9S demo and killing a Pod]
+
+== Kubernetes concepts
+- *Pod*: Kubernetes thinks in pods. Pods are the smallest deployable units consisting one or more container. Containers in a pod are tightly coupled, they are sharing the network namespace, localhost, and volumes if mounted together, but they have separate filesystems.
+image::assets/01-deployment.gif[Pod deployment]
+
+- *Deployment / Scale*: A K8S deployment is a declarative description of a desired state which the Controller tries to achieve by spawning or killing containers. Controller able to manage pods in a deeper level, i.e. it can update the image version of the running pods, while maintaining the required availability. K8S keeps the history of a deployment so any change can be rolled back. Moreover it can scale a Deployment changing the number of the running pods.
+
+- *DaemonSet*: Daemon sets are Pods, that runs on all the nodes. Useful, for logging facilities.
+
+[source, yaml]
+----
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+    <snip>
+----
+
+- *StatefulSet*: StatefulSets are set of Pods, where the individual Pods are not interchangeable. Although the Pods themselves can fail, but their identifiers and the storage allocated to them persist.
+
+[source, yaml]
+----
+apiVersion: apps/v1
+kind: StatefulSet
+spec:
+<snip>
+  volumeClaimTemplates:
+  - metadata:
+      name: www
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: "my-storage-class"
+      resources:
+        requests:
+          storage: 1Gi
+----
+
+- *Config Map*: Config maps are key-value storages, which stores configuration data, for Pods.
+
+[source, yaml]
+----
+apiVersion: v1
+kind: Pod
+metadata:
+  name: configmap-demo-pod
+spec:
+  containers:
+    - name: demo
+      image: alpine
+      command: ["sleep", "3600"]
+      env:
+        # Define the environment variable
+        - name: PLAYER_INITIAL_LIVES # Notice that the case is different here
+                                     # from the key name in the ConfigMap.
+          valueFrom:
+            configMapKeyRef:
+              name: game-demo           # The ConfigMap this value comes from.
+              key: player_initial_lives # The key to fetch.
+        - name: UI_PROPERTIES_FILE_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: game-demo
+              key: ui_properties_file_name
+      volumeMounts:
+      - name: config
+        mountPath: "/config"
+        readOnly: true
+  volumes:
+  # You set volumes at the Pod level, then mount them into containers inside that Pod
+  - name: config
+    configMap:
+      # Provide the name of the ConfigMap you want to mount.
+      name: game-demo
+      # An array of keys from the ConfigMap to create as files
+      items:
+      - key: "game.properties"
+        path: "game.properties"
+      - key: "user-interface.properties"
+        path: "user-interface.properties"
+----
+
+- *Secret*: Secret is an object that stores sensitive data, like API keys and such. Secrets are more versatile than env files were in basic Docker. RBAC and Encryption-at-Rest can be used with them.
+
+
+== Install
+
+[source, bash]
+----
+bazs@debian-mbp:~$ sudo dpkg -i minikube_latest_arm64.deb
+Selecting previously unselected package minikube.
+(Reading database ... 226990 files and directories currently installed.)
+Preparing to unpack minikube_latest_arm64.deb ...
+Unpacking minikube (1.39.0-0) ...
+Setting up minikube (1.39.0-0) ...
+
+bazs@debian-mbp:~$ minikube start
+😄  minikube v1.39.0 on Debian forky/sid (arm64)
+👎  Unable to pick a default driver. Here is what was considered, in preference order:
+💡  Alternatively you could install one of these drivers:
+    ▪ docker: Not installed: exec: "docker": executable file not found in $PATH
+    ▪ kvm2: Not installed: KVM is not supported on "arm64", contributions are welcome
+    ▪ qemu2: Not installed: exec: "qemu-system-aarch64": executable file not found in $PATH
+    ▪ podman: Not installed: exec: "podman": executable file not found in $PATH
+    ▪ virtualbox: Not installed: unable to find VBoxManage in $PATH
+
+❌  Exiting due to DRV_NOT_DETECTED: No possible driver was detected. Try specifying --driver, or see https://minikube.sigs.k8s.io/docs/start/
+bazs@debian-mbp:~$ sudo apt install docker.io
+<snip>
+bazs@debian-mbp:~$ sudo gpasswd docker
+<snip>
+bazs@debian-mbp:~$ minikube start
+😄  minikube v1.39.0 on Debian forky/sid (arm64)
+✨  Automatically selected the docker driver
+📌  Using Docker driver with root privileges
+👍  Starting "minikube" primary control-plane node in "minikube" cluster
+🚜  Pulling base image v0.0.51 ...
+💾  Downloading Kubernetes v1.37.0 preload ...
+    > preloaded-images-k8s-v18-v1...:  311.70 MiB / 311.70 MiB  100.00% 1.86 Mi
+    > gcr.io/k8s-minikube/kicbase:  470.53 MiB / 470.53 MiB  100.00% 2.68 MiB p
+🔥  Creating docker container (CPUs=2, Memory=3072MB) ...
+📦  Preparing Kubernetes v1.37.0 on containerd 2.3.4 ...
+🔗  Configuring CNI (Container Networking Interface) ...
+🔎  Verifying Kubernetes components...
+    ▪ Using image gcr.io/k8s-minikube/storage-provisioner:v5
+🌟  Enabled addons: storage-provisioner, default-storageclass
+💡  kubectl not found. If you need it, try: 'minikube kubectl -- get pods -A'
+🏄  Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default
+
+----
+
+- Kubernetes dashboard
+- Metrics server
+- Acess login dashboard
+
+= Kubernetes Helm
+- Install Wordpress
+- Install MySQL
+
+= Install n8n
+
+= Demo
+- Setup
+- Access up
+- Pod kill perzisztens adat marad-e?
