@@ -13,6 +13,32 @@ https://www.redhat.com/en/topics/devops/what-is-gitops[RedHat on GitOps]
 https://www.youtube.com/watch?v=GlG6Xr2HH1g[KodeKloud on GitOps]
 
 == FluxCD install
+- FluxCD is a GitOps tool which reads the git repo and sets the infrastructure accordingly.
+
+Installing FluxCD:
+
+[source,bash]
+----
+$ curl -s https://fluxcd.io/install.sh | sudo bash
+----
+
+Checking the installation:
+
+[source,bash]
+----
+$ flux --version
+flux version 2.10.0
+----
+
+[source,bash]
+----
+$ flux check --pre
+► checking prerequisites
+✗ flux 2.10.0 <2.10.1 (new CLI version is available, please upgrade)
+✔ Kubernetes 1.37.0 >=1.35.0-0
+✔ prerequisites checks passed
+----
+
 == Create git repo
 == Bootstrap git repo, FluxCD
 == Install n8n
