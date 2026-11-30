@@ -40,7 +40,11 @@ $ flux check --pre
 ----
 
 == Create git repo
+- https://github.com/bazskk/elte-ik-psac-2601-kb[Github repo] created normally.
+- FluxCD needs a token with Read/Write permissions on the repo.
+
 == Bootstrap git repo, FluxCD
+
 == Install n8n
 == Install Prometheus stack
 == Log into Grafana
