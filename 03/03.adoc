@@ -91,7 +91,64 @@ resources: []
 EOF
 ----
 
+== Install WordPress
+
+[source,bash]
+----
+mkdir -p clusters/microk8s/apps/wordpress
+----
+
+- Created: https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/wordpress/kustomization.yaml[clusters/microk8s/apps/kustomization.yaml]
+
+- Created: https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/wordpress/helmrelease.yaml[clusters/microk8s/apps/wordpress/helmrelease.yaml]
+
+- Created: https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/wordpress/helmrepository.yaml[clusters/microk8s/apps/wordpress/helmrepository.yaml]
+
+- Created: https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/wordpress/kustomization.yaml[clusters/microk8s/apps/wordpress/kustomization.yaml]
+
+- Created: https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/wordpress/namespace.yaml[clusters/microk8s/apps/wordpress/namespace.yaml]
+
+- These file had been commited and pushed to the repo.
+
+- After that FluxCD been forced to sync:
+
+[source,bash]
+----
+$ flux get helmreleases -A
+NAMESPACE	NAME     	REVISION	SUSPENDED	READY	MESSAGE                           
+wordpress	wordpress	33.0.12 	False    	True 	Helm install succeeded for release wordpress/wordpress.v1 with chart wordpress@33.0.12	
+$ kubectl get pods,pvc -n wordpress
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/wordpress-6f9476bb58-8vvcl   1/1     Running   0          92s
+pod/wordpress-mariadb-0          1/1     Running   0          92s
+
+NAME                                             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS        VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-wordpress-mariadb-0   Bound    pvc-903cafbd-0a72-440b-a31b-9cad71a9e8d8   8Gi        RWO            microk8s-hostpath   <unset>                 92s
+persistentvolumeclaim/wordpress                  Bound    pvc-da3e25a4-5c2e-43c3-84e8-51290cc37a97   10Gi       RWO            microk8s-hostpath   <unset>                 92s
+----
+
+- Then created a portforward to reach the deployment:
+
+[source,bash]
+----
+kubectl port-forward -n wordpress svc/wordpress 8080:80
+----
+
+- Getting the default admin password:
+
+[source,bash]
+----
+kubectl get secret -n wordpress wordpress \
+  -o jsonpath='{.data.wordpress-password}' | base64 --decode
+echo
+----
+
+image::./assets/wp.png[Wordpress running]
+
 == Install n8n
+
+
+
 == Install Prometheus stack
 == Log into Grafana
 == See metrics in Grafana
