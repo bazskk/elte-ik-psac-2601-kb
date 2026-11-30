@@ -1,0 +1,22 @@
+= Kubernetes GitOps
+
+== What is GitOps and why?
+- GitOps is a _practice_ to use `git` as a single source of truth in managing the infrastructure, the provided services and their respective configurations.
+- Contrary to manual methods GitOps (and DevOps in general) uses a declarative approach. The engineer describes the desired state and the agent sets the infrastructure accordingly.
+- With this approach comes several benefits (those that came with version controlling in general development) i.e.:
+    - all changes tracked and formally approved, therefore an audit trail emerges
+    - easier updates.
+        - after a push the agent acts on and sets the desired state
+    - easier rollbacks if thing would go wrong
+
+https://www.redhat.com/en/topics/devops/what-is-gitops[RedHat on GitOps]
+https://www.youtube.com/watch?v=GlG6Xr2HH1g[KodeKloud on GitOps]
+
+== FluxCD install
+== Create git repo
+== Bootstrap git repo, FluxCD
+== Install n8n
+== Install Prometheus stack
+== Log into Grafana
+== See metrics in Grafana
+
