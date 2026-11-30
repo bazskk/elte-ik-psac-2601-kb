@@ -10,6 +10,7 @@
     - easier rollbacks if thing would go wrong
 
 https://www.redhat.com/en/topics/devops/what-is-gitops[RedHat on GitOps]
+
 https://www.youtube.com/watch?v=GlG6Xr2HH1g[KodeKloud on GitOps]
 
 == FluxCD install
@@ -44,6 +45,51 @@ $ flux check --pre
 - FluxCD needs a token with Read/Write permissions on the repo.
 
 == Bootstrap git repo, FluxCD
+- Bootstrap the git repo with the following command:
+
+[source,bash]
+----
+$ flux bootstrap github \
+   --owner=$GITHUB_USER \
+   --repository=SAJAT_REPO \
+   --branch=$BRANCH_NAME \
+   --path=clusters/microk8s \
+   --personal \
+   --token-auth=false 
+----
+
+- And then to apply the configuration:
+
+[source,bash]
+----
+$ flux check & flux get all -A
+----
+
+- Creating kustomizations:
+[source,bash]
+----
+mkdir -p clusters/microk8s/apps
+----
+
+[source, bash]
+----
+cat > clusters/microk8s/kustomization.yaml <<'EOF'
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - flux-system
+  - apps
+EOF
+----
+
+[source,bash]
+----
+cat > clusters/microk8s/apps/kustomization.yaml <<'EOF'
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: []
+EOF
+----
 
 == Install n8n
 == Install Prometheus stack
