@@ -231,5 +231,8 @@ kubectl port-forward -n monitoring service/kube-prometheus-stack-grafana  8080:8
 ----
 
 image::assets/grafana_login.png[]
-== See metrics in Grafana
 
+== See metrics in Grafana
+- Login with credentials.
+
+image::assets/grafana_dashboard.png[]
