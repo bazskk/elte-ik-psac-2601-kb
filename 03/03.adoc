@@ -188,6 +188,48 @@ kubectl port-forward -n n8n svc/n8n-main  5678:5678
 image::assets/n8n.png[]
 
 == Install Prometheus stack
+- `Prometheus` is a complete monitoring and alarm system usually used to watch for `k8s` clusters.
+- Constituents of the Prometheus stack:
+** Prometheus: metrics collector
+** Prometheus operator: `k8s` specific component
+** Grafana: visualization component
+** Node Exporter és `kube-state-metrics`: node level metrics and `k8s` API state.
+
+- Installation:
+- Creating the description files:
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/kustomization.yaml[clusters/microk8s/apps/kustomization.yaml] (Adding `monitoring` as a resource)
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/monitoring/kustomization.yaml[clusters/microk8s/apps/monitoring/kustomization.yaml]
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/monitoring/namespace.yaml[clusters/microk8s/apps/monitoring/namespace.yaml]
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/monitoring/helmrepository.yaml[clusters/microk8s/apps/monitoring/helmrepository.yaml]
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/n8n/helmrelease.yaml[clusters/microk8s/apps/monitoring/helmrelease.yaml]
+
+- Commit & Push
+- Deploy with `FluxCD`:
+[source,bash]
+----
+flux get helmreleases -A
+kubectl get pods,pvc -n monitoring
+----
+
 == Log into Grafana
+- Get the default credentials for Grafana:
+[source,bash]
+----
+kubectl get secret kube-prometheus-stack-grafana -n monitoring \
+  -o jsonpath='{.data.admin-user}' | base64 -d
+echo
+
+kubectl get secret kube-prometheus-stack-grafana -n monitoring \
+  -o jsonpath='{.data.admin-password}' | base64 -d
+echo
+----
+
+- Creating a port forward:
+[source,bash]
+----
+kubectl port-forward -n monitoring service/kube-prometheus-stack-grafana  8080:80
+----
+
+image::assets/grafana_login.png[]
 == See metrics in Grafana
 
