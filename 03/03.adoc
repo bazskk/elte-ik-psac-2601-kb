@@ -146,8 +146,46 @@ echo
 image::./assets/wp.png[Wordpress running]
 
 == Install n8n
+- `n8n` is an automation tool with a visual flow editor similar to Node-RED, or FBD able to integrate a huge amount of external services.
 
+* Creating a namespace:
 
+[source,bash]
+----
+kubectl create namespace n8n
+----
+
+* Creating secrets
+[source,bash]
+----
+kubectl create secret generic n8n-secrets \
+  -n n8n \
+  --from-literal=N8N_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+  --from-literal=N8N_RUNNERS_AUTH_TOKEN="$(openssl rand -base64 32)"
+----
+
+* Creating the files describing the deployment:
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/kustomization.yaml[clusters/microk8s/apps/kustomization.yaml] (Adding `n8n` as a resource)
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/n8n/kustomization.yaml[clusters/microk8s/apps/n8n/kustomization.yaml]
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/n8n/namespace.yaml[clusters/microk8s/apps/n8n/namespace.yaml]
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/n8n/helmrepository.yaml[clusters/microk8s/apps/n8n/helmrepository.yaml]
+** https://github.com/bazskk/psac-flux-repo/blob/master/clusters/microk8s/apps/n8n/helmrelease.yaml[clusters/microk8s/apps/n8n/helmrelease.yaml]
+
+* Committing and pushing the repo.
+* Deploying `n8n` with `FluxCD`:
+[source,bash]
+----
+flux get helmreleases -A
+kubectl get pods,pvc -n n8n
+----
+
+* Creating a port forward for `n8n`:
+[source,bash]
+----
+kubectl port-forward -n n8n svc/n8n-main  5678:5678
+----
+
+image::assets/n8n.png[]
 
 == Install Prometheus stack
 == Log into Grafana
