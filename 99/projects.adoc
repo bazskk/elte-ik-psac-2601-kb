@@ -1,0 +1,157 @@
+= Kubernetes-alapú, automatikus alkalmazás-expozíciós és hálózatkezelő platform
+
+Cél: olyan infrastruktúra létrehozása, ahol egy Kubernetesben telepített alkalmazás automatikusan elérhetővé válik egy megadott domainnéven, megfelelő TLS-tanúsítvánnyal és hálózati szabályokkal.
+A felhasználónak nem kell kézzel konfigurálnia a reverse proxyt vagy a DNS-t.
+
+Komponens	Feladat
+k3s	Kubernetes platform
+Cilium	CNI, hálózati szabályok, eBPF
+Traefik	HTTP/HTTPS routing
+cert-manager	TLS-tanúsítványok kezelése
+DNS	Domainnevek feloldása
+Hubble	Hálózati forgalom vizualizálása
+
+== Konkrét funkcionális követelmények
+=== Automatikus alkalmazás-expozíció
+Legyen két vagy három tesztalkalmazás:
+- app1.lab.home
+- app2.lab.home
+- api.lab.home
+Mindegyik saját Kubernetes Service mögött fusson.
+
+A Traefik a megfelelő host header alapján irányítsa a kéréseket a megfelelő Service felé.
+
+=== TLS automatizáció
+A cert-manager automatikusan állítson ki tanúsítványokat a szolgáltatásokhoz.
+
+Nem szükséges publikus CA: használhatsz saját CA-t vagy egy cert-manager SelfSigned Issuerből létrehozott belső CA-t.
+
+A demonstráció része lehet:
+- automatikus tanúsítványkérés;
+- tanúsítvány Secretbe mentése;
+- lejárati idő követése;
+- tanúsítvány megújítása.
+
+=== Hálózati izoláció
+
+Alapértelmezés szerint a namespace-ek között ne legyen szabad kommunikáció.
+
+Például:
+----
+frontend
+   |
+   | HTTP
+   v
+backend
+   |
+   | PostgreSQL
+   v
+database
+----
+
+A következő szabályokat kelljen megvalósítani:
+- A frontend elérheti a backendet.
+- A backend elérheti az adatbázist.
+- A frontend közvetlenül nem érheti el az adatbázist.
+- Egy másik namespace-ből egyik se legyen elérhető engedély nélkül.
+
+=== Hálózati diagnosztika
+Hubble segítségével:
+- melyik pod melyik másikkal kommunikál;
+- melyik kapcsolatot engedélyezi a policy;
+- melyik kapcsolatot blokkolja;
+- hogyan változik a forgalom egy szabály módosításakor.
+
+=== Automatikus DNS regisztráció
+Az ExternalDNS segítségével megoldható, hogy egy Kubernetes erőforrás létrehozásakor a megfelelő DNS-rekord is automatikusan létrejöjjön.
+
+Például:
+[source,yaml]
+----
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app1
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: app1.lab.home
+spec:
+  # ...
+----
+
+Az ExternalDNS figyeli a megfelelő Kubernetes objektumokat, és kezeli a DNS-rekordokat a konfigurált szolgáltatón keresztül.
+
+A DNS-oldalhoz használhatsz például RFC2136-kompatibilis BIND szervert, vagy egy támogatott DNS providert.
+
+A Pi-hole integráció is érdekes továbbfejlesztés lehet, de nem tenném kötelezővé az első verzióban.
+
+= Dinamikus ingress és service discovery
+
+Építs egy olyan belső hálózati infrastruktúrát, amelyben az alkalmazások automatikusan elérhetővé válnak.
+
+Például:
+[src,yaml]
+----
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app
+  annotations:
+    homelab.bzs.home/hostname: my-app.bzs.home
+----
+
+Egy saját controller figyelhetné az annotációkat, és automatikusan:
+- létrehozhatna Gateway API HTTPRoute objektumokat;
+- DNS-rekordokat generálhatna;
+- TLS-tanúsítványokat kérhetne a cert-managertől.
+
+Technológiák:
+- Gateway API
+- Cilium vagy Traefik
+- cert-manager
+- ExternalDNS
+- saját Kubernetes controller
+Ez jól illeszkedik ahhoz a reverse proxy / DNS / belső CA infrastruktúrához, amit korábban terveztél.
+
+= Kubernetes network policy és zero-trust hálózat
+
+Építs egy olyan hálózati rendszert, ahol alapértelmezés szerint semelyik pod nem kommunikálhat semelyik másikkal, csak explicit engedélyezés esetén.
+
+Technológiák:
+- Cilium
+- eBPF
+- NetworkPolicy
+- Hubble
+- DNS-aware network policies
+
+Feladatok:
+1. Cseréld le a k3s alapértelmezett Flannel CNI-jét Ciliumra.
+2. Tiltsd le alapértelmezés szerint a podok közötti kommunikációt.
+3. Engedélyezd csak a szükséges kapcsolatokat.
+4. Implementálj namespace-alapú izolációt.
+5. Készíts hálózati forgalomvizualizációt Hubble-lel.
+6. Vizsgáld meg, hogyan működik a Kubernetes service routing eBPF segítségével.
+Extra: próbáld meg a kube-proxy-t is kiváltani Ciliummal.
+
+= Kubernetes-native CI/CD platform
+
+Építs egy saját build és deployment rendszert, amely teljes egészében Kubernetesben fut.
+
+Például:
+1. Git Push
+2. Webhook
+3. Build Container Image
+4. Push to Registry
+5. Update Git Repository
+6. Argo CD
+7. Deployment
+
+
+Technológiák:
+- Tekton
+- Forgejo
+- Container Registry
+- BuildKit
+- Argo CD
+- Trivy
+
+A kihívás az, hogy a build folyamatok izolált podokban fussanak, megfelelő jogosultságokkal, cache-kezeléssel és titokkezeléssel.
