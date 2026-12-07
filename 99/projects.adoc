@@ -3,20 +3,38 @@
 Cél: olyan infrastruktúra létrehozása, ahol egy Kubernetesben telepített alkalmazás automatikusan elérhetővé válik egy megadott domainnéven, megfelelő TLS-tanúsítvánnyal és hálózati szabályokkal.
 A felhasználónak nem kell kézzel konfigurálnia a reverse proxyt vagy a DNS-t.
 
-Komponens	Feladat
-k3s	Kubernetes platform
-Cilium	CNI, hálózati szabályok, eBPF
-Traefik	HTTP/HTTPS routing
-cert-manager	TLS-tanúsítványok kezelése
-DNS	Domainnevek feloldása
-Hubble	Hálózati forgalom vizualizálása
+[cols="1,1"]
+|===
+| Komponens 
+|	Feladat
 
+| k3s	
+| Kubernetes platform
+
+| Cilium
+| CNI, hálózati szabályok, eBPF
+
+| Traefik
+| HTTP/HTTPS routing
+
+| cert-manager
+|	TLS-tanúsítványok kezelése
+
+| DNS
+|	Domainnevek feloldása
+
+|Hubble
+|	Hálózati forgalom vizualizálása
+|===
 == Konkrét funkcionális követelmények
 === Automatikus alkalmazás-expozíció
+
 Legyen két vagy három tesztalkalmazás:
+
 - app1.lab.home
 - app2.lab.home
 - api.lab.home
+
 Mindegyik saját Kubernetes Service mögött fusson.
 
 A Traefik a megfelelő host header alapján irányítsa a kéréseket a megfelelő Service felé.
@@ -27,6 +45,7 @@ A cert-manager automatikusan állítson ki tanúsítványokat a szolgáltatások
 Nem szükséges publikus CA: használhatsz saját CA-t vagy egy cert-manager SelfSigned Issuerből létrehozott belső CA-t.
 
 A demonstráció része lehet:
+
 - automatikus tanúsítványkérés;
 - tanúsítvány Secretbe mentése;
 - lejárati idő követése;
@@ -50,6 +69,7 @@ database
 ----
 
 A következő szabályokat kelljen megvalósítani:
+
 - A frontend elérheti a backendet.
 - A backend elérheti az adatbázist.
 - A frontend közvetlenül nem érheti el az adatbázist.
@@ -57,6 +77,7 @@ A következő szabályokat kelljen megvalósítani:
 
 === Hálózati diagnosztika
 Hubble segítségével:
+
 - melyik pod melyik másikkal kommunikál;
 - melyik kapcsolatot engedélyezi a policy;
 - melyik kapcsolatot blokkolja;
@@ -96,27 +117,30 @@ kind: Service
 metadata:
   name: my-app
   annotations:
-    homelab.bzs.home/hostname: my-app.bzs.home
+    ...
 ----
 
 Egy saját controller figyelhetné az annotációkat, és automatikusan:
+
 - létrehozhatna Gateway API HTTPRoute objektumokat;
 - DNS-rekordokat generálhatna;
 - TLS-tanúsítványokat kérhetne a cert-managertől.
 
 Technológiák:
+
 - Gateway API
 - Cilium vagy Traefik
 - cert-manager
 - ExternalDNS
 - saját Kubernetes controller
-Ez jól illeszkedik ahhoz a reverse proxy / DNS / belső CA infrastruktúrához, amit korábban terveztél.
+
 
 = Kubernetes network policy és zero-trust hálózat
 
 Építs egy olyan hálózati rendszert, ahol alapértelmezés szerint semelyik pod nem kommunikálhat semelyik másikkal, csak explicit engedélyezés esetén.
 
 Technológiák:
+
 - Cilium
 - eBPF
 - NetworkPolicy
@@ -124,12 +148,14 @@ Technológiák:
 - DNS-aware network policies
 
 Feladatok:
+
 1. Cseréld le a k3s alapértelmezett Flannel CNI-jét Ciliumra.
 2. Tiltsd le alapértelmezés szerint a podok közötti kommunikációt.
 3. Engedélyezd csak a szükséges kapcsolatokat.
 4. Implementálj namespace-alapú izolációt.
 5. Készíts hálózati forgalomvizualizációt Hubble-lel.
 6. Vizsgáld meg, hogyan működik a Kubernetes service routing eBPF segítségével.
+
 Extra: próbáld meg a kube-proxy-t is kiváltani Ciliummal.
 
 = Kubernetes-native CI/CD platform
@@ -137,6 +163,7 @@ Extra: próbáld meg a kube-proxy-t is kiváltani Ciliummal.
 Építs egy saját build és deployment rendszert, amely teljes egészében Kubernetesben fut.
 
 Például:
+
 1. Git Push
 2. Webhook
 3. Build Container Image
@@ -147,11 +174,12 @@ Például:
 
 
 Technológiák:
-- Tekton
-- Forgejo
-- Container Registry
-- BuildKit
-- Argo CD
-- Trivy
+
+* Tekton
+* Forgejo
+* Container Registry
+* BuildKit
+* Argo CD
+* Trivy
 
 A kihívás az, hogy a build folyamatok izolált podokban fussanak, megfelelő jogosultságokkal, cache-kezeléssel és titokkezeléssel.
