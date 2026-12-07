@@ -122,17 +122,17 @@ metadata:
 
 Egy saját controller figyelhetné az annotációkat, és automatikusan:
 
-- létrehozhatna Gateway API HTTPRoute objektumokat;
-- DNS-rekordokat generálhatna;
-- TLS-tanúsítványokat kérhetne a cert-managertől.
+  - létrehozhatna Gateway API HTTPRoute objektumokat;
+  - DNS-rekordokat generálhatna;
+  - TLS-tanúsítványokat kérhetne a cert-managertől.
 
 Technológiák:
 
-- Gateway API
-- Cilium vagy Traefik
-- cert-manager
-- ExternalDNS
-- saját Kubernetes controller
+  - Gateway API
+  - Cilium vagy Traefik
+  - cert-manager
+  - ExternalDNS
+  - saját Kubernetes controller
 
 
 = Kubernetes network policy és zero-trust hálózat
@@ -141,20 +141,20 @@ Technológiák:
 
 Technológiák:
 
-- Cilium
-- eBPF
-- NetworkPolicy
-- Hubble
-- DNS-aware network policies
+  - Cilium
+  - eBPF
+  - NetworkPolicy
+  - Hubble
+  - DNS-aware network policies
 
 Feladatok:
 
-1. Cseréld le a k3s alapértelmezett Flannel CNI-jét Ciliumra.
-2. Tiltsd le alapértelmezés szerint a podok közötti kommunikációt.
-3. Engedélyezd csak a szükséges kapcsolatokat.
-4. Implementálj namespace-alapú izolációt.
-5. Készíts hálózati forgalomvizualizációt Hubble-lel.
-6. Vizsgáld meg, hogyan működik a Kubernetes service routing eBPF segítségével.
+  1. Cseréld le a k3s alapértelmezett Flannel CNI-jét Ciliumra.
+  2. Tiltsd le alapértelmezés szerint a podok közötti kommunikációt.
+  3. Engedélyezd csak a szükséges kapcsolatokat.
+  4. Implementálj namespace-alapú izolációt.
+  5. Készíts hálózati forgalomvizualizációt Hubble-lel.
+  6. Vizsgáld meg, hogyan működik a Kubernetes service routing eBPF segítségével.
 
 Extra: próbáld meg a kube-proxy-t is kiváltani Ciliummal.
 
@@ -164,22 +164,22 @@ Extra: próbáld meg a kube-proxy-t is kiváltani Ciliummal.
 
 Például:
 
-1. Git Push
-2. Webhook
-3. Build Container Image
-4. Push to Registry
-5. Update Git Repository
-6. Argo CD
-7. Deployment
+  1. Git Push
+  2. Webhook
+  3. Build Container Image
+  4. Push to Registry
+  5. Update Git Repository
+  6. Argo CD
+  7. Deployment
 
 
 Technológiák:
 
-* Tekton
-* Forgejo
-* Container Registry
-* BuildKit
-* Argo CD
-* Trivy
+  * Tekton
+  * Forgejo
+  * Container Registry
+  * BuildKit
+  * Argo CD
+  * Trivy
 
 A kihívás az, hogy a build folyamatok izolált podokban fussanak, megfelelő jogosultságokkal, cache-kezeléssel és titokkezeléssel.
